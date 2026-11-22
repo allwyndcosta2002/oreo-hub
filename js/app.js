@@ -52,6 +52,8 @@ function applyKnown(m){
   /* own-vet visit 12 Nov 2026: yeast ear infection, 2.2 kg */
   if(!m.dates.vetchk)m.dates.vetchk="2026-11-12";
   if(!m.weights.some(w=>w.d==="2026-11-12"))m.weights.push({d:"2026-11-12",kg:2.2});
+  /* 10-week vaccine 23 Nov 2026 */
+  if(!m.dates.c5a)m.dates.c5a="2026-11-23";
 }
 let storageOK=true;
 function load(){try{const r=localStorage.getItem(KEY);if(r){const m=merge(JSON.parse(r));
@@ -350,10 +352,10 @@ function vaxPlan(){
   const plan=[
    {id:"c3",name:"C3: Vanguard C3 (Zoetis), batch 7033-00005",by:"West Cessnock Vet Hospital, Dr Fergus Ryan · 1.9 kg",from:add(dob,42),to:add(dob,56)},
    {id:"vetchk",name:"Own-vet health check",by:"12 Nov: yeast ear infection found, drops twice a day · 2.2 kg",from:p||add(dob,56),to:add(p||add(dob,56),4)},
-   {id:"c5a",name:"10-week vaccine (C5 #1, adds kennel cough)",by:"Own vet: at 10 weeks, from 21 Nov (replaces the 2 Dec date on the card) · same visit: first Simparica Trio + ear recheck",from:add(dob,70),to:add(dob,77)},
-   {id:"lepto1",name:"Leptospirosis #1",by:"Ask whether it's given at the 10-week visit",from:add(dob,70),to:add(dob,77)},
-   {id:"lepto2",name:"Leptospirosis #2",by:"2–4 weeks after lepto #1",from:L1?add(L1,14):add(dob,84),to:L1?add(L1,28):add(dob,112)},
-   {id:"c5b",name:"C5 final puppy dose",by:"At or after 16 weeks (WSAVA)",from:add(dob,112),to:add(dob,126)},
+   {id:"c5a",name:"10-week vaccine: Nobivac DHPPi + Nobivac Oral Bb (= C5)",by:"23 Nov 2026, Hornsby Veterinary Hospital · DHPPi batch …21205, Oral Bb (kennel cough) batch 2626702, both exp 03/2028",from:add(dob,70),to:add(dob,77)},
+   {id:"c5b",name:"Next puppy vaccine",by:"Due 21 Dec 2026 (on the card) · ask if it's his final puppy dose, and about lepto",from:new Date(2026,11,21),to:new Date(2026,11,24)},
+   {id:"lepto1",name:"Leptospirosis #1 (not given yet)",by:"Not in the 23 Nov vaccine · ask the vet at the 21 Dec visit (Sydney has had lepto cases)",from:new Date(2026,11,21),to:new Date(2026,11,24)},
+   {id:"lepto2",name:"Leptospirosis #2",by:"2–4 weeks after lepto #1, if the vet recommends it",from:L1?add(L1,14):new Date(2027,0,4),to:L1?add(L1,28):new Date(2027,0,18)},
    {id:"annual",name:"First annual booster (C5 + lepto)",by:"12 months after final dose",from:addM(C5f||add(dob,112),12),to:add(addM(C5f||add(dob,112),12),28)}
   ];
   return plan;
@@ -367,9 +369,10 @@ function renderTimeline(){
    [p&&add(p,3),"Own-vet health check deadline","Within 72 h of delivery"],
    [p,"Balance $3,500 due","Pay through RightPaw before dispatch"],
    [new Date(2026,10,12),"Own-vet check: yeast ear infection","Ear drops twice a day for the full course · 2.2 kg"],
-   [add(dob,70),"10-week vet visit","Vaccine + first Simparica Trio + ear recheck · bring the box"],
-   [add(dob,77),"Drontal (date from the vet)","After Simparica, as the vet advises"],
-   [addM(add(dob,70),1),"Simparica Trio #2","Monthly, dosed by his weight that day"],
+   [new Date(2026,10,23),"10-week vaccine + Simparica Trio #1","Nobivac DHPPi + Oral Bb at Hornsby Vet Hospital"],
+   [add(dob,84),"Popantel ½ tablet (12 weeks)","Allwormer from the vet, incl. tapeworm"],
+   [new Date(2026,11,21),"Next puppy vaccine","Due date on the card · ask about lepto and whether it's the final dose"],
+   [new Date(2026,11,23),"Simparica Trio #2","Monthly, dosed by his weight that day"],
    [p&&add(p,28),"NSW registration late-fee date","Pay the $84 before this"],
    [new Date(2026,11,1),"Get 2–3 pet insurance quotes","Lifetime cover; include Petcover's continuation"],
    [new Date(2026,11,19),"Free Petcover insurance ends","Paid policy must start 20 Dec: no gap"],
@@ -506,11 +509,11 @@ function renderEarNext(){const el=$("#earNext");if(!el)return;const D=earDays(),
 function renderPlan(){if(!$("#planTbl"))return;const dob=pd(S.cfg.dob)||new Date(2026,8,12),v10=add(dob,70),t=today();
   const W=[
    [new Date(2026,10,12),"12–18 Nov","Ear drops morning and evening, tick each one · <strong>book the 10-week visit</strong> for about 21 Nov · keep feeding 85–90 g/day","12 Nov: 2.2 kg (vet)"],
-   [new Date(2026,10,19),"19–25 Nov",`Ear drops continue · <strong>${v10.toLocaleDateString("en-AU",{weekday:"short",day:"numeric",month:"short"})}: 10-week visit</strong>: vaccine (C5 #1, ask about lepto) + <strong>first Simparica Trio</strong> + <strong>ear recheck</strong> · no Drontal that day`,"Thu 19 Nov"],
-   [new Date(2026,10,26),"26 Nov – 2 Dec","Finish the ear course as labelled · <strong>Drontal on the vet's date</strong> · get 2–3 insurance quotes by 1 Dec (declare the ear infection)","Thu 26 Nov"],
-   [new Date(2026,11,3),"3–9 Dec","Weekly ear sniff-and-look check · next vaccine (lepto #2 / C5 #2) on the date the vet set · keep him off public ground","Thu 3 Dec"],
+   [new Date(2026,10,19),"19–25 Nov","Ear course finished · <strong>Mon 23 Nov: 10-week vaccine done</strong> (Nobivac DHPPi + Oral Bb) · <strong>Simparica Trio #1</strong> the same day · watch for 1–2 days of mild tiredness or a sore spot (normal)","Thu 19 Nov"],
+   [new Date(2026,10,26),"26 Nov – 2 Dec","Weekly ear sniff-and-look check · get 2–3 insurance quotes by 1 Dec (declare the ear infection)","Thu 26 Nov"],
+   [new Date(2026,11,3),"3–9 Dec","<strong>Sat 5 Dec (12 weeks): Popantel ½ tablet</strong> · keep him off public ground until 2 weeks after his final vaccine","Thu 3 Dec"],
    [new Date(2026,11,10),"10–16 Dec","<strong>12 Dec: 3 months</strong>, so increase food towards about 110–115 g/day if he's lean · weekly ear check","Thu 10 Dec"],
-   [new Date(2026,11,17),"17–21 Dec","<strong>19 Dec: free insurance ends</strong> (paid policy from 20 Dec) · <strong>21 Dec: Simparica Trio #2</strong>, dose by weight","Thu 17 Dec"]];
+   [new Date(2026,11,17),"17–23 Dec","<strong>19 Dec: free insurance ends</strong> (paid policy from 20 Dec) · <strong>Mon 21 Dec: next vaccine</strong> (ask about lepto, and if it's the final dose) · <strong>Wed 23 Dec: Simparica Trio #2</strong>, dose by weight","Thu 17 Dec"]];
   $("#planTbl").innerHTML=`<thead><tr><th>Week</th><th>What to do</th></tr></thead><tbody>${W.map(([d,lbl,what,wt])=>{const cur=t>=d&&t<add(d,7);
     return `<tr class="si ${cur?"hl":""}"><td style="min-width:84px"><strong>${lbl}</strong></td><td>${what}<div class="muted text-xs mt-1">Weigh: ${wt}</div></td></tr>`;}).join("")}</tbody>`;}
 
@@ -578,9 +581,9 @@ function renderVet(){
    ["w4","4 weeks · Drontal Puppy liquid","Given by the breeder",add(dob,28)],
    ["w6","6 weeks · Drontal Puppy liquid","Given by the breeder",add(dob,42)],
    ["w8","8 weeks · Drontal Puppy liquid","Breeder's dose on 7 Nov, the day before he leaves",add(dob,56)],
-   ["w10","10 weeks · 21 Nov: covered by Simparica Trio","Vet gives the first Simparica Trio at the 10-week visit; no Drontal that day (don't double up)",add(dob,70)],
-   ["drn1","Drontal after Simparica","On the date the vet gives at the 10-week visit (adds tapeworm cover)",add(dob,77)],
-   ["wm3","3 months","Monthly roundworm/hookworm covered by Simparica Trio; ask the vet how often to add Drontal",addM(dob,3)],
+   ["w10","23 Nov: Simparica Trio #1 (covers 10-week worming)","Given at home on the vet's advice; no other wormer that day",new Date(2026,10,23)],
+   ["drn1","Popantel allwormer: ½ tablet at 12 weeks","Vet's bag, 23 Nov: give ½ tablet on 5 Dec (adds tapeworm cover)",add(dob,84)],
+   ["wm3","3 months on","Monthly Simparica Trio covers roundworm/hookworm/heartworm; ask the vet how often to repeat Popantel for tapeworm",addM(dob,3)],
    ["wm4","Month 4","Monthly",addM(dob,4)],
    ["wm5","Month 5","Monthly",addM(dob,5)],
    ["wm6","6 months","Then every 3 months",addM(dob,6)],
@@ -588,7 +591,7 @@ function renderVet(){
    ["wm12","12 months","Every 3 months for life",addM(dob,12)]];
   $("#wormTbl").innerHTML=head+"<tbody>"+w.map(([id,n,by,d])=>dateRow(id,n,by,d,add(d,3))).join("")+"</tbody>";
   const p=pd(S.cfg.pickup)||add(dob,56);
-  const tk0=add(dob,70);const tk=[];for(let i=0;i<7;i++){const d=addM(tk0,i);tk.push([`tk${i}`,`${S.cfg.tickProd} #${i+1}`,i===0?"Vet gives it at the 10-week visit (bring the box)":"Same date each month; dose by his weight that day",d]);}
+  const tk0=new Date(2026,10,23);const tk=[];for(let i=0;i<7;i++){const d=addM(tk0,i);tk.push([`tk${i}`,`${S.cfg.tickProd} #${i+1}`,i===0?"23 Nov, on the vet's advice (after the 10-week vaccine)":"Same date each month; dose by his weight that day",d]);}
   $("#tickTbl").innerHTML=head+"<tbody>"+tk.map(([id,n,by,d])=>dateRow(id,n,by,d,add(d,2))).join("")+"</tbody>";
   $("#tickProd").value=S.cfg.tickProd;
 }
