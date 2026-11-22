@@ -54,6 +54,7 @@ function applyKnown(m){
   if(!m.weights.some(w=>w.d==="2026-11-12"))m.weights.push({d:"2026-11-12",kg:2.2});
   /* 10-week vaccine 23 Nov 2026 */
   if(!m.dates.c5a)m.dates.c5a="2026-11-23";
+  if(!m.weights.some(w=>w.d==="2026-11-23"))m.weights.push({d:"2026-11-23",kg:2.6});
 }
 let storageOK=true;
 function load(){try{const r=localStorage.getItem(KEY);if(r){const m=merge(JSON.parse(r));
