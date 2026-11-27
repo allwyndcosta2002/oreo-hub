@@ -395,6 +395,23 @@ table.tbl{width:100%;border-collapse:collapse;font-size:14.5px;}
       <div class="note danger mt-3 si"><strong>Go to a vet now if:</strong> he hasn't eaten for 12 hours, is limp or wobbly (small puppies can drop their blood sugar: rub a little honey on his gums on the way), vomits repeatedly, has diarrhoea with blood, or breathes noisily or with effort. Emergency numbers are on the Vet tab.</div>
     </div>
   </div>
+  <div class="card mt-4" id="stageTips">
+    <h3><i data-lucide="lightbulb"></i>This stage: 11–16 weeks</h3>
+    <div class="grid gap-4 md:grid-cols-2">
+      <ul class="prose text-sm" style="list-style:disc;padding-left:1.2rem;display:grid;gap:4px">
+        <li class="si"><strong>Handling practice, 2 minutes a day:</strong> touch his ears, paws, nails, mouth and tail, then treat. It makes ear care, nail trims and vet visits easy for life.</li>
+        <li class="si"><strong>Biting:</strong> calm "ouch", swap in a toy, and pause play if he keeps going. Never tap his nose or hold his mouth shut. Overtired = bitey, so enforce naps (he needs 18–20 hours of sleep).</li>
+        <li class="si"><strong>Teething (3–6 months):</strong> frozen Kong or a frozen wet washcloth soothes gums. Finding a tiny tooth, or a spot of blood on a toy, is normal.</li>
+        <li class="si"><strong>Weigh every Thursday:</strong> while you can feel his ribs easily, add about 5 g of food a day each week (about 110–115 g/day by 3 months).</li>
+      </ul>
+      <ul class="prose text-sm" style="list-style:disc;padding-left:1.2rem;display:grid;gap:4px">
+        <li class="si"><strong>Sydney summer heat:</strong> outings in the cool of the morning or evening only. Hold the back of your hand on the ground for 5 seconds: too hot for you means too hot for his paws. Never leave him in a car, even for a minute.</li>
+        <li class="si"><strong>Pram or stroller:</strong> always clip his harness to the safety tether and keep a hand on him. He's already taken one tumble.</li>
+        <li class="si"><strong>Simparica size:</strong> he's now over 2.5 kg, so buy the <strong>purple pack (2.6–5 kg)</strong> before the 23 Dec dose.</li>
+        <li class="si"><strong>Christmas and NYE:</strong> keep ham, pudding, fruit cake, chocolate and xylitol lollies out of reach, and have someone home with him for the fireworks (see Training).</li>
+      </ul>
+    </div>
+  </div>
 </section>
 
 <!-- ================================================================ -->
@@ -756,6 +773,70 @@ table.tbl{width:100%;border-collapse:collapse;font-size:14.5px;}
       <li class="si"><strong>Keep ears dry:</strong> no water in his ears at bath time; dry the flaps well. Weekly sniff-and-look check once the course ends.</li>
       <li class="si"><strong>Insurance:</strong> diagnosed before illness cover starts (15 Nov), so ears will likely count as pre-existing. Declare it when getting quotes.</li>
     </ul>
+  </div>
+
+  <div class="card mt-4" id="earCareCard">
+    <div class="grp-head"><h3 class="!mb-0"><i data-lucide="ear"></i>Ear care plan: keeping the yeast away</h3><span class="pill mute" id="ecPill"></span></div>
+    <p class="muted text-sm mt-1">For Oreo after his yeast ear infection (12 Nov, Dermotic). Floppy, hairy Cavoodle ears hold warmth and moisture, so prevention is mostly <strong>check daily, clean weekly, dry always</strong>.</p>
+    <div class="note si mt-3" id="ecStatus" aria-live="polite"></div>
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-3">
+      <button class="btn primary" type="button" data-ec="check"><i data-lucide="scan-eye"></i>Check OK today</button>
+      <button class="btn primary" type="button" data-ec="clean"><i data-lucide="droplets"></i>Cleaned (Epi-Otic)</button>
+      <button class="btn ghost" type="button" data-ec="dry"><i data-lucide="wind"></i>Dried after bath/swim</button>
+      <button class="btn ghost" type="button" data-ec="flarebtn"><i data-lucide="triangle-alert"></i>Log a flare-up</button>
+    </div>
+    <div class="hidden mt-3" id="ecFlareForm">
+      <div class="flex flex-wrap items-end gap-3">
+        <div class="fld"><label for="ecDate">Date</label><input class="inp" type="date" id="ecDate"></div>
+        <div class="fld flex-1"><label for="ecNote">What happened (smell, which ear, vet visit, treatment)</label><input class="inp" type="text" id="ecNote" maxlength="200" placeholder="e.g. right ear smelly, vet swab: yeast, drops 7 days"></div>
+        <button class="btn primary" type="button" data-ec="flare"><i data-lucide="check"></i>Save</button>
+      </div>
+    </div>
+    <div class="tbl-wrap mt-3"><table class="tbl" id="ecTbl"></table></div>
+
+    <div class="grid gap-4 lg:grid-cols-2 mt-4">
+      <div class="prose">
+        <h4 class="font-semibold text-sm mb-1">1 · Daily 10-second sniff-and-look</h4>
+        <ul>
+          <li class="si">In good light, lift each ear flap. <strong>Sniff:</strong> a healthy ear smells of almost nothing. A sweet, musty "corn chip" or sour smell is the first sign of yeast coming back.</li>
+          <li class="si"><strong>Look:</strong> pale pink skin and a little light wax is normal. Redness, swelling, or brown/black greasy wax is not.</li>
+          <li class="si"><strong>Watch:</strong> head shaking, scratching at ears, rubbing his face on the floor, or flinching when you touch his head.</li>
+          <li class="si">Pair it with a treat every time, so ear handling stays easy for life.</li>
+        </ul>
+        <h4 class="font-semibold text-sm mb-1 mt-3">2 · Weekly clean with Epi-Otic</h4>
+        <ul>
+          <li class="si"><strong>Start only once the vet has confirmed the infection has cleared.</strong> Never clean a red or painful ear: see the vet first, because the eardrum may be damaged.</li>
+          <li class="si">Hold the flap up, <strong>fill the canal</strong> with Epi-Otic until you can see it, then <strong>massage the base of the ear for 20–30 seconds</strong> (you'll hear a squelch).</li>
+          <li class="si">Step back and let him shake (have a towel ready). Wipe the flap and the opening with cotton wool or gauze. <strong>No cotton buds</strong> in the canal: they push wax deeper.</li>
+          <li class="si"><strong>Once a week</strong> is the usual maintenance. Up to twice a week if his ears get waxy, but not daily: over-cleaning irritates the skin and leaves it damp.</li>
+          <li class="si">Treat straight after, and do both ears, the cleaner one first.</li>
+        </ul>
+        <h4 class="font-semibold text-sm mb-1 mt-3">3 · Dry ears after every bath or swim</h4>
+        <ul>
+          <li class="si">At bath time, put a loose cotton-wool ball in each ear opening (remember to remove it) and wash his head with a damp cloth instead of pouring water over it.</li>
+          <li class="si">Dry the flaps inside and out with a towel. After a bath or swim, a dose of Epi-Otic the same day helps dry the canal.</li>
+          <li class="si">No water play or swimming in pools, dams or the beach until the vet is happy, and always dry ears afterwards.</li>
+        </ul>
+      </div>
+      <div class="prose">
+        <h4 class="font-semibold text-sm mb-1">4 · Ear hair: trim outside, don't pluck inside</h4>
+        <ul>
+          <li class="si"><strong>Trimming</strong> the hair on the inner flap and around the ear opening is fine, and helps air flow. Ask the groomer for a hygiene trim around the ears.</li>
+          <li class="si"><strong>Don't routinely pluck hair from inside the canal.</strong> Current veterinary dermatology advice is that plucking healthy ears causes tiny injuries and inflammation that can set off infection. Only pluck or trim inside the canal if the vet recommends it.</li>
+          <li class="si">Tell every groomer: <strong>"No ear plucking unless our vet says so."</strong></li>
+        </ul>
+        <h4 class="font-semibold text-sm mb-1 mt-3">5 · If it keeps coming back</h4>
+        <ul>
+          <li class="si">In dogs, ear infections are usually a <strong>symptom of something underneath</strong>, most often allergy (to food or the environment).</li>
+          <li class="si">If he has <strong>2 or more flare-ups in about 6 months</strong>, ask the vet about an allergy work-up (often an 8-week strict diet trial) instead of just repeating drops.</li>
+          <li class="si">Ask for an <strong>ear swab at each flare-up</strong> (yeast and bacteria need different drugs) and a <strong>recheck after the course</strong> to confirm it's gone.</li>
+          <li class="si"><strong>Don't reuse leftover Dermotic</strong> without the vet: the wrong drug, or drops in an ear with a damaged eardrum, can make things worse.</li>
+          <li class="si">Log every flare-up above, with dates and treatment: it's the record the vet and insurer will want.</li>
+        </ul>
+        <div class="note warn si mt-3"><strong>See the vet within a day or two if:</strong> the smell or brown wax comes back · red or swollen ear canal · head shaking or ear scratching for more than a day · he flinches when you touch his ears · no improvement after 3–4 days of drops.</div>
+        <div class="note danger si mt-2"><strong>Same day or emergency vet if:</strong> head tilt, loss of balance, circling, eyes flicking side to side, or a drooping face (the inner ear may be involved) · an ear flap swells up like a pillow (blood blister) · severe pain or bleeding.</div>
+      </div>
+    </div>
   </div>
 
   <div class="card mt-4" id="planCard">

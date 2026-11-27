@@ -15,7 +15,7 @@ const icons=()=>{try{window.lucide&&lucide.createIcons();}catch(e){}};
 
 /* ---------------- state ---------------- */
 const KEY="oreoHub.v1";
-const DEF={v:1,checks:{},dates:{},done:{},weights:[],alone:[],potty:[],ear:{start:"2026-11-12",days:14,log:{}},social:{},notes:[],
+const DEF={v:1,checks:{},dates:{},done:{},weights:[],alone:[],potty:[],ear:{start:"2026-11-12",days:7,log:{}},earcare:[],social:{},notes:[],
   cfg:{pickup:"2026-11-08T10:00",dob:"2026-09-12",momLeaves:"2027-01-15",schedule:"nov",curWeight:2.5,calcAge:8,kcal:3900,wetPct:0,wetKcal:1000,tickProd:"Simparica Trio",vetName:"",vetPhone:"",trName:"",trPhone:"",brPhone:""}};
 const clone=o=>JSON.parse(JSON.stringify(o));
 const DRE=/^\d{4}-\d{2}-\d{2}$/;
@@ -31,6 +31,7 @@ function merge(o){const d=clone(DEF);if(!o||typeof o!=="object")return d;
   if(Array.isArray(o.weights))d.weights=o.weights.filter(e=>e&&DRE.test(e.d)&&num(e.kg,0.1,40)!==null).slice(0,500).map(e=>({d:e.d,kg:num(e.kg,0.1,40)}));
   if(Array.isArray(o.alone))d.alone=o.alone.filter(e=>e&&DRE.test(e.d)&&num(e.min,0.1,1440)!==null).slice(0,3000).map((e,i)=>({d:e.d,min:num(e.min,0.1,1440),how:["calm","mild","distress"].includes(e.how)?e.how:"mild",t:Number.isFinite(+e.t)?Math.floor(+e.t):Date.now()+i}));
   if(Array.isArray(o.potty))d.potty=o.potty.filter(e=>e&&Number.isFinite(+e.t)&&["wee","poo","acc","trig"].includes(e.k)).slice(-5000).map(e=>({t:Math.floor(+e.t),k:e.k}));
+  if(Array.isArray(o.earcare))d.earcare=o.earcare.filter(e=>e&&DRE.test(e.d)&&["check","clean","dry","flare"].includes(e.k)).slice(-2000).map(e=>({d:e.d,k:e.k,n:typeof e.n==="string"?e.n.slice(0,200):""}));
   if(obj(o.ear)){const E=o.ear;if(DRE.test(E.start))d.ear.start=E.start;const n=num(E.days,1,60);if(n!==null)d.ear.days=Math.round(n);
     if(obj(E.log))for(const k in E.log)if(DRE.test(k)&&obj(E.log[k]))d.ear.log[k]={a:E.log[k].a===true,p:E.log[k].p===true};}
   if(Array.isArray(o.notes))d.notes=o.notes.filter(e=>e&&typeof e.body==="string").slice(0,2000).map((e,i)=>({t:Number.isFinite(+e.t)?Math.floor(+e.t):Date.now()+i,d:DRE.test(e.d)?e.d:iso(today()),
@@ -54,6 +55,7 @@ function applyKnown(m){
   if(!m.weights.some(w=>w.d==="2026-11-12"))m.weights.push({d:"2026-11-12",kg:2.2});
   /* 10-week vaccine 23 Nov 2026 */
   if(!m.dates.c5a)m.dates.c5a="2026-11-23";
+  if(m.ear&&m.ear.days===14&&m.ear.start==="2026-11-12")m.ear.days=7; /* vet: 7-day Dermotic course */
   if(!m.weights.some(w=>w.d==="2026-11-23"))m.weights.push({d:"2026-11-23",kg:2.6});
 }
 let storageOK=true;
@@ -518,6 +520,26 @@ function renderPlan(){if(!$("#planTbl"))return;const dob=pd(S.cfg.dob)||new Date
   $("#planTbl").innerHTML=`<thead><tr><th>Week</th><th>What to do</th></tr></thead><tbody>${W.map(([d,lbl,what,wt])=>{const cur=t>=d&&t<add(d,7);
     return `<tr class="si ${cur?"hl":""}"><td style="min-width:84px"><strong>${lbl}</strong></td><td>${what}<div class="muted text-xs mt-1">Weigh: ${wt}</div></td></tr>`;}).join("")}</tbody>`;}
 
+
+/* ---------------- ear care (prevention) ---------------- */
+const EC_LBL={check:'<span class="pill ok">Sniff-and-look OK</span>',clean:'<span class="pill ok">Cleaned (Epi-Otic)</span>',dry:'<span class="pill mute">Dried after bath/swim</span>',flare:'<span class="pill danger">Flare-up</span>'};
+function renderEarCare(){if(!$("#ecTbl"))return;
+  const L=S.earcare,t=iso(today());
+  const lastClean=[...L].filter(e=>e.k==="clean").sort((a,b)=>a.d<b.d?-1:1).pop();
+  const checked=L.some(e=>e.k==="check"&&e.d===t);
+  const flares=L.filter(e=>e.k==="flare").length+1;
+  let cl;
+  if(!lastClean)cl="<strong>Weekly clean:</strong> start once the vet confirms the infection has cleared (ask at the 21 Dec visit if it wasn't rechecked on 23 Nov).";
+  else{const due=add(pd(lastClean.d),7),n=days(today(),due);
+    cl=n<=0?`<strong>Weekly clean due${n<0?` (${-n} day${n===-1?"":"s"} overdue)`:" today"}.</strong> Last cleaned ${fmt(pd(lastClean.d))}.`:`<strong>Next weekly clean: ${fmt(due)}</strong> (in ${n} day${n===1?"":"s"}).`;}
+  $("#ecStatus").innerHTML=`${checked?"✅ <strong>Today's sniff-and-look done.</strong>":"👂 <strong>Today's sniff-and-look not done yet</strong> (10 seconds, both ears)."}<br>${cl}`;
+  $("#ecStatus").className=(!checked||(lastClean&&days(today(),add(pd(lastClean.d),7))<=0))?"note warn si mt-3":"note si mt-3";
+  $("#ecPill").textContent=`${flares} flare-up${flares===1?"":"s"} logged`;
+  const rows=L.map((e,i)=>({...e,i})).sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:b.i-a.i).slice(0,40);
+  $("#ecTbl").innerHTML=`<thead><tr><th>Date</th><th>What</th><th>Note</th><th></th></tr></thead><tbody>${rows.map(e=>
+    `<tr><td class="num whitespace-nowrap">${fmt(pd(e.d))}</td><td>${EC_LBL[e.k]}</td><td class="text-sm">${esc(e.n||"")}</td><td class="text-right"><button class="ibtn" type="button" data-del-ec="${e.i}" aria-label="Delete entry"><i data-lucide="trash-2" style="width:15px;height:15px"></i></button></td></tr>`).join("")}
+    <tr><td class="num whitespace-nowrap">Thu, 12 Nov</td><td>${EC_LBL.flare}</td><td class="text-sm">Yeast ear infection (vet swab under microscope). Dermotic twice daily, 7 days. <span class="muted">From vet records</span></td><td></td></tr></tbody>`;}
+
 /* ---------------- social ---------------- */
 function renderSocial(){
   let done=0,tot=0;
@@ -725,6 +747,14 @@ document.addEventListener("click",e=>{
   if(b.dataset.soc){const id=b.dataset.soc;S.social[id]=Math.max(0,Math.min(5,(S.social[id]||0)+(+b.dataset.d)));save();renderSocial();if($("#q").value)runSearch();return;}
   if(b.dataset.potty){S.potty.push({t:Date.now(),k:b.dataset.potty});if(S.potty.length>5000)S.potty=S.potty.slice(-5000);save();renderPotty();icons();
     toast({wee:"Wee logged. Good boy!",poo:"Poo logged. Good boy!",acc:"Accident logged: shorten the gaps",trig:"Next trip in 10 min"}[b.dataset.potty]);return;}
+  if(b.dataset.ec){const k=b.dataset.ec;
+    if(k==="flarebtn"){const f=$("#ecFlareForm");f.classList.toggle("hidden");if(!$("#ecDate").value)$("#ecDate").value=iso(today());if(!f.classList.contains("hidden"))$("#ecNote").focus();return;}
+    if(k==="flare"){const d=$("#ecDate").value;if(!DRE.test(d)){toast("Pick a date first");return;}
+      S.earcare.push({d,k:"flare",n:$("#ecNote").value.trim().slice(0,200)});$("#ecNote").value="";$("#ecFlareForm").classList.add("hidden");save();renderEarCare();icons();toast("Flare-up logged: book a vet check if it isn't already");return;}
+    const d=iso(today());if(k==="check"&&S.earcare.some(e=>e.k==="check"&&e.d===d)){toast("Already logged for today");return;}
+    S.earcare.push({d,k,n:""});if(S.earcare.length>2000)S.earcare=S.earcare.slice(-2000);save();renderEarCare();icons();
+    toast({check:"Ear check logged",clean:"Clean logged: next one in 7 days",dry:"Drying logged"}[k]);return;}
+  if(b.dataset.delEc!==undefined){S.earcare.splice(+b.dataset.delEc,1);save();renderEarCare();icons();return;}
   if(b.dataset.delPotty){S.potty=S.potty.filter(x=>String(x.t)!==b.dataset.delPotty);save();renderPotty();icons();return;}
   if(b.dataset.delAlone){S.alone=S.alone.filter(x=>String(x.t)!==b.dataset.delAlone);save();renderAlone();icons();tick();return;}
   if(b.dataset.delW){S.weights=S.weights.filter(x=>x.d!==b.dataset.delW);save();renderWeights();icons();return;}
@@ -791,7 +821,7 @@ function noteClick(b){
 /* ---------------- boot ---------------- */
 function renderAll(){
   $$("[data-cfg]").forEach(el=>{const v=S.cfg[el.dataset.cfg];if(v!==undefined&&el.type!=="range")el.value=v;});
-  renderLists();renderTimeline();renderSched();renderAlone();renderPotty();renderEar();renderPlan();renderSocial();renderCalc();renderTox();renderVet();renderWeights();renderNotes();updateProgress();tick();icons();
+  renderLists();renderTimeline();renderSched();renderAlone();renderPotty();renderEar();renderEarCare();renderPlan();renderSocial();renderCalc();renderTox();renderVet();renderWeights();renderNotes();updateProgress();tick();icons();
   if($("#q").value)runSearch();
 }
 $("#aloneDate").value=iso(today());$("#noteDate").value=iso(today());$("#wDate").value=iso(today());
@@ -804,4 +834,4 @@ $("#storageWarn").classList.toggle("hidden",storageOK);
 })();
 
 /* offline app: register the service worker (ignored where unsupported) */
-if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost")){window.addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{});});}
+if("serviceWorker" in navigator&&(/\.github\.io$/.test(location.hostname)||location.hostname==="localhost")){window.addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{});});}
