@@ -57,6 +57,9 @@ function applyKnown(m){
   if(!m.dates.c5a)m.dates.c5a="2026-11-23";
   if(m.ear&&m.ear.days===14&&m.ear.start==="2026-11-12")m.ear.days=7; /* vet: 7-day Dermotic course */
   if(!m.weights.some(w=>w.d==="2026-11-23"))m.weights.push({d:"2026-11-23",kg:2.6});
+  /* 14-week vaccine 18 Dec 2026: Nobivac DHPPi, 4.2 kg; lepto not given (shortage, waitlisted) */
+  if(!m.dates.c5b)m.dates.c5b="2026-12-18";
+  if(!m.weights.some(w=>w.d==="2026-12-18"))m.weights.push({d:"2026-12-18",kg:4.2});
 }
 let storageOK=true;
 function load(){try{const r=localStorage.getItem(KEY);if(r){const m=merge(JSON.parse(r));
@@ -351,19 +354,20 @@ function updateProgress(){
 /* ---------------- dashboard ---------------- */
 function vaxPlan(){
   const dob=pd(S.cfg.dob)||new Date(2026,8,12),p=pd(S.cfg.pickup);
-  const L1=pd(S.dates.lepto1),C5f=pd(S.dates.c5b);
+  const L1=pd(S.dates.lepto1),C5f=pd(S.dates.c5c);
   const plan=[
    {id:"c3",name:"C3: Vanguard C3 (Zoetis), batch 7033-00005",by:"West Cessnock Vet Hospital, Dr Fergus Ryan · 1.9 kg",from:add(dob,42),to:add(dob,56)},
    {id:"vetchk",name:"Own-vet health check",by:"12 Nov: yeast ear infection found, drops twice a day · 2.2 kg",from:p||add(dob,56),to:add(p||add(dob,56),4)},
    {id:"c5a",name:"10-week vaccine: Nobivac DHPPi + Nobivac Oral Bb (= C5)",by:"23 Nov 2026, Hornsby Veterinary Hospital · DHPPi batch …21205, Oral Bb (kennel cough) batch 2626702, both exp 03/2028",from:add(dob,70),to:add(dob,77)},
-   {id:"c5b",name:"Next puppy vaccine",by:"Due 21 Dec 2026 (on the card) · ask if it's his final puppy dose, and about lepto",from:new Date(2026,11,21),to:new Date(2026,11,24)},
-   {id:"lepto1",name:"Leptospirosis #1 (not given yet)",by:"Not in the 23 Nov vaccine · ask the vet at the 21 Dec visit (Sydney has had lepto cases)",from:new Date(2026,11,21),to:new Date(2026,11,24)},
+   {id:"c5b",name:"14-week vaccine: Nobivac Flex DHPPi",by:"18 Dec 2026, Hornsby Veterinary Hospital · batch 2621205, exp 03/2028 · 4.2 kg · no lepto (vaccine shortage)",from:new Date(2026,11,18),to:new Date(2026,11,21)},
+   {id:"c5c",name:"Final puppy vaccine (DHPPi)",by:"Card: 2–4 weeks after 18 Dec · must be at 16 weeks or older (from 2 Jan) · ask for lepto too if it's back in stock",from:add(dob,112),to:new Date(2027,0,15)},
+   {id:"lepto1",name:"Leptospirosis #1 (on the waitlist)",by:"Not given 18 Dec: vaccine shortage · Hornsby Vet has put him on the waitlist and will call",from:new Date(2026,11,18),to:new Date(2027,0,15)},
    {id:"lepto2",name:"Leptospirosis #2",by:"2–4 weeks after lepto #1, if the vet recommends it",from:L1?add(L1,14):new Date(2027,0,4),to:L1?add(L1,28):new Date(2027,0,18)},
    {id:"annual",name:"First annual booster (C5 + lepto)",by:"12 months after final dose",from:addM(C5f||add(dob,112),12),to:add(addM(C5f||add(dob,112),12),28)}
   ];
   return plan;
 }
-function parkDay(){const C5f=pd(S.dates.c5b);const dob=pd(S.cfg.dob)||new Date(2026,8,12);return add(C5f||add(dob,112),14);}
+function parkDay(){const C5f=pd(S.dates.c5c);const dob=pd(S.cfg.dob)||new Date(2026,8,12);return add(C5f||add(dob,112),14);}
 function renderTimeline(){
   const dob=pd(S.cfg.dob)||new Date(2026,8,12),p=pd(S.cfg.pickup),m=pd(S.cfg.momLeaves),t=today();
   const L1=pd(S.dates.lepto1);
@@ -374,15 +378,15 @@ function renderTimeline(){
    [new Date(2026,10,12),"Own-vet check: yeast ear infection","Ear drops twice a day for the full course · 2.2 kg"],
    [new Date(2026,10,23),"10-week vaccine + Simparica Trio #1","Nobivac DHPPi + Oral Bb at Hornsby Vet Hospital"],
    [add(dob,84),"Popantel ½ tablet (12 weeks)","Allwormer from the vet, incl. tapeworm"],
-   [new Date(2026,11,21),"Next puppy vaccine","Due date on the card · ask about lepto and whether it's the final dose"],
-   [new Date(2026,11,23),"Simparica Trio #2","Monthly, dosed by his weight that day"],
+   [new Date(2026,11,18),"14-week vaccine: Nobivac DHPPi","Hornsby Vet · 4.2 kg · lepto not given (shortage, on the waitlist)"],
+   [new Date(2026,11,23),"Simparica Trio #2","Two yellow (1.25–2.5 kg) chews together as one dose, as the vet agreed for 4.2 kg"],
    [p&&add(p,28),"NSW registration late-fee date","Pay the $84 before this"],
    [new Date(2026,11,1),"Get 2–3 pet insurance quotes","Lifetime cover; include Petcover's continuation"],
    [new Date(2026,11,19),"Free Petcover insurance ends","Paid policy must start 20 Dec: no gap"],
    [L1?add(L1,14):add(dob,84),"Lepto #2 window opens","2–4 weeks after lepto #1"],
    [add(dob,84),"Socialisation window starts closing","12–16 weeks: carried outings matter most now"],
    [new Date(2026,11,31),"New Year's Eve fireworks","Someone home with him; white noise + Kong"],
-   [add(dob,112),"Final C5 (16 weeks)","WSAVA recommends the last puppy dose at 16 weeks or later"],
+   [add(dob,112),"Final puppy vaccine window opens (16 weeks)","Book for 2–15 Jan · the card says 2–4 weeks after 18 Dec · lepto too if it's in stock"],
    [m,"The Mid-January Cliff","Mum leaves; separation protocol should be at Phase 5"],
    [parkDay(),"Parks & ground walks","14 days after final C5"],
    [add(dob,182),"6 months: desexing deadline (or vet letter)","Avoids the $198 additional registration fee"]
@@ -516,7 +520,10 @@ function renderPlan(){if(!$("#planTbl"))return;const dob=pd(S.cfg.dob)||new Date
    [new Date(2026,10,26),"26 Nov – 2 Dec","Weekly ear sniff-and-look check · get 2–3 insurance quotes by 1 Dec (declare the ear infection)","Thu 26 Nov"],
    [new Date(2026,11,3),"3–9 Dec","<strong>Sat 5 Dec (12 weeks): Popantel ½ tablet</strong> · keep him off public ground until 2 weeks after his final vaccine","Thu 3 Dec"],
    [new Date(2026,11,10),"10–16 Dec","<strong>12 Dec: 3 months</strong>, so increase food towards about 110–115 g/day if he's lean · weekly ear check","Thu 10 Dec"],
-   [new Date(2026,11,17),"17–23 Dec","<strong>19 Dec: free insurance ends</strong> (paid policy from 20 Dec) · <strong>Mon 21 Dec: next vaccine</strong> (ask about lepto, and if it's the final dose) · <strong>Wed 23 Dec: Simparica Trio #2</strong>, dose by weight","Thu 17 Dec"]];
+   [new Date(2026,11,17),"17–23 Dec","<strong>Fri 18 Dec: 14-week vaccine done</strong> (Nobivac DHPPi; lepto waitlisted) · <strong>19 Dec: free Petcover ends</strong>, Bow Wow Meow from 19 Dec once approved · <strong>Wed 23 Dec: Simparica Trio #2</strong> = both yellow chews together","Fri 18 Dec: 4.2 kg (vet)"],
+   [new Date(2026,11,24),"24–30 Dec","Christmas food out of reach · <strong>book the final vaccine</strong> for 2–15 Jan · weekly ear check","Thu 24 Dec"],
+   [new Date(2026,11,31),"31 Dec – 6 Jan","Someone home for NYE fireworks · <strong>from Sat 2 Jan (16 weeks): final puppy vaccine</strong> · weigh him <strong>before</strong> buying the next Simparica pack","Thu 31 Dec"],
+   [new Date(2027,0,7),"7–13 Jan","Final vaccine by 15 Jan if not done · parks and ground walks from 2 weeks after it","Thu 7 Jan"]];
   $("#planTbl").innerHTML=`<thead><tr><th>Week</th><th>What to do</th></tr></thead><tbody>${W.map(([d,lbl,what,wt])=>{const cur=t>=d&&t<add(d,7);
     return `<tr class="si ${cur?"hl":""}"><td style="min-width:84px"><strong>${lbl}</strong></td><td>${what}<div class="muted text-xs mt-1">Weigh: ${wt}</div></td></tr>`;}).join("")}</tbody>`;}
 
@@ -529,7 +536,7 @@ function renderEarCare(){if(!$("#ecTbl"))return;
   const checked=L.some(e=>e.k==="check"&&e.d===t);
   const flares=L.filter(e=>e.k==="flare").length+1;
   let cl;
-  if(!lastClean)cl="<strong>Weekly clean:</strong> start once the vet confirms the infection has cleared (ask at the 21 Dec visit if it wasn't rechecked on 23 Nov).";
+  if(!lastClean)cl="<strong>Weekly clean:</strong> start once the vet confirms the infection has cleared (ask the vet to recheck his ears at the final vaccine visit).";
   else{const due=add(pd(lastClean.d),7),n=days(today(),due);
     cl=n<=0?`<strong>Weekly clean due${n<0?` (${-n} day${n===-1?"":"s"} overdue)`:" today"}.</strong> Last cleaned ${fmt(pd(lastClean.d))}.`:`<strong>Next weekly clean: ${fmt(due)}</strong> (in ${n} day${n===1?"":"s"}).`;}
   $("#ecStatus").innerHTML=`${checked?"✅ <strong>Today's sniff-and-look done.</strong>":"👂 <strong>Today's sniff-and-look not done yet</strong> (10 seconds, both ears)."}<br>${cl}`;
@@ -614,7 +621,7 @@ function renderVet(){
    ["wm12","12 months","Every 3 months for life",addM(dob,12)]];
   $("#wormTbl").innerHTML=head+"<tbody>"+w.map(([id,n,by,d])=>dateRow(id,n,by,d,add(d,3))).join("")+"</tbody>";
   const p=pd(S.cfg.pickup)||add(dob,56);
-  const tk0=new Date(2026,10,23);const tk=[];for(let i=0;i<7;i++){const d=addM(tk0,i);tk.push([`tk${i}`,`${S.cfg.tickProd} #${i+1}`,i===0?"23 Nov, on the vet's advice (after the 10-week vaccine)":"Same date each month; dose by his weight that day",d]);}
+  const tk0=new Date(2026,10,23);const tk=[];for(let i=0;i<7;i++){const d=addM(tk0,i);tk.push([`tk${i}`,`${S.cfg.tickProd} #${i+1}`,i===0?"23 Nov, on the vet's advice (after the 10-week vaccine)":i===1?"4.2 kg on 18 Dec: give both leftover yellow (1.25–2.5 kg) chews together, as the vet agreed":i===2?"Weigh first: he may be over 5 kg by then (5.1–10 kg pack)":"Same date each month; dose by his weight that day",d]);}
   $("#tickTbl").innerHTML=head+"<tbody>"+tk.map(([id,n,by,d])=>dateRow(id,n,by,d,add(d,2))).join("")+"</tbody>";
   $("#tickProd").value=S.cfg.tickProd;
 }
