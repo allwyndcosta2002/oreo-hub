@@ -59,6 +59,9 @@ function applyKnown(m){
   if(!m.weights.some(w=>w.d==="2026-11-23"))m.weights.push({d:"2026-11-23",kg:2.6});
   /* 14-week vaccine 18 Dec 2026: Nobivac DHPPi, 4.2 kg; lepto not given (shortage, waitlisted) */
   if(!m.dates.c5b)m.dates.c5b="2026-12-18";
+  /* Simparica Trio #2 given 23 Dec 2026: both yellow (1.25–2.5 kg) chews together */
+  if(!m.dates.tk0)m.dates.tk0="2026-11-23";if(!m.dates.w10)m.dates.w10="2026-11-23";
+  if(!m.dates.tk1)m.dates.tk1="2026-12-23";
   if(!m.weights.some(w=>w.d==="2026-12-18"))m.weights.push({d:"2026-12-18",kg:4.2});
 }
 let storageOK=true;
@@ -379,7 +382,7 @@ function renderTimeline(){
    [new Date(2026,10,23),"10-week vaccine + Simparica Trio #1","Nobivac DHPPi + Oral Bb at Hornsby Vet Hospital"],
    [add(dob,84),"Popantel ½ tablet (12 weeks)","Allwormer from the vet, incl. tapeworm"],
    [new Date(2026,11,18),"14-week vaccine: Nobivac DHPPi","Hornsby Vet · 4.2 kg · lepto not given (shortage, on the waitlist)"],
-   [new Date(2026,11,23),"Simparica Trio #2","Two yellow (1.25–2.5 kg) chews together as one dose, as the vet agreed for 4.2 kg"],
+   [new Date(2026,11,23),"Simparica Trio #2 given","Both yellow (1.25–2.5 kg) chews together as one dose · next due 23 Jan: weigh him first"],
    [p&&add(p,28),"NSW registration late-fee date","Pay the $84 before this"],
    [new Date(2026,11,1),"Get 2–3 pet insurance quotes","Lifetime cover; include Petcover's continuation"],
    [new Date(2026,11,19),"Free Petcover insurance ends","Paid policy must start 20 Dec: no gap"],
@@ -621,7 +624,7 @@ function renderVet(){
    ["wm12","12 months","Every 3 months for life",addM(dob,12)]];
   $("#wormTbl").innerHTML=head+"<tbody>"+w.map(([id,n,by,d])=>dateRow(id,n,by,d,add(d,3))).join("")+"</tbody>";
   const p=pd(S.cfg.pickup)||add(dob,56);
-  const tk0=new Date(2026,10,23);const tk=[];for(let i=0;i<7;i++){const d=addM(tk0,i);tk.push([`tk${i}`,`${S.cfg.tickProd} #${i+1}`,i===0?"23 Nov, on the vet's advice (after the 10-week vaccine)":i===1?"4.2 kg on 18 Dec: give both leftover yellow (1.25–2.5 kg) chews together, as the vet agreed":i===2?"Weigh first: he may be over 5 kg by then (5.1–10 kg pack)":"Same date each month; dose by his weight that day",d]);}
+  const tk0=new Date(2026,10,23);const tk=[];for(let i=0;i<7;i++){const d=addM(tk0,i);tk.push([`tk${i}`,`${S.cfg.tickProd} #${i+1}`,i===0?"23 Nov, on the vet's advice (after the 10-week vaccine)":i===1?"Given 23 Dec: both yellow (1.25–2.5 kg) chews together, as the vet agreed (4.2 kg)":i===2?"Weigh first: he may be over 5 kg by then (5.1–10 kg pack)":"Same date each month; dose by his weight that day",d]);}
   $("#tickTbl").innerHTML=head+"<tbody>"+tk.map(([id,n,by,d])=>dateRow(id,n,by,d,add(d,2))).join("")+"</tbody>";
   $("#tickProd").value=S.cfg.tickProd;
 }
